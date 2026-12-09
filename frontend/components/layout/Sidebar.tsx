@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Icon } from "@/components/icons";
+import { useAuth } from "@/context/AuthContext";
 import { APP_NAME } from "@/lib/config";
 import { ACCOUNT_NAV, NAV_ITEMS } from "./nav";
 import type { NavItem } from "./nav";
@@ -26,6 +27,8 @@ function NavLink({ item, onNavigate }: { item: NavItem; onNavigate?: () => void 
 }
 
 export function SidebarContent({ orgName, onNavigate }: { orgName?: string; onNavigate?: () => void }) {
+  const { hasRole } = useAuth();
+  const account = ACCOUNT_NAV.filter((item) => !item.roles || hasRole(...item.roles));
   return (
     <div className="flex h-full flex-col bg-slate-900">
       <div className="flex h-16 shrink-0 items-center gap-2.5 border-b border-white/10 px-5">
@@ -39,7 +42,7 @@ export function SidebarContent({ orgName, onNavigate }: { orgName?: string; onNa
           <NavLink key={item.href} item={item} onNavigate={onNavigate} />
         ))}
         <p className="px-3 pb-1 pt-5 text-[11px] font-semibold uppercase tracking-wider text-slate-500">Account</p>
-        {ACCOUNT_NAV.map((item) => (
+        {account.map((item) => (
           <NavLink key={item.href} item={item} onNavigate={onNavigate} />
         ))}
       </nav>

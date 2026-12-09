@@ -8,6 +8,7 @@ import { api, errorMessage } from "@/lib/api";
 import { formatDate, formatDaysLeft, formatINR, formatINRCompact } from "@/lib/format";
 import { CONTRACT_STATUS_LABEL } from "@/lib/contractMeta";
 import { CATEGORY_LABEL } from "@/lib/vendorMeta";
+import { NEGOTIATION_LABEL, NEGOTIATION_TONE } from "@/lib/workflowMeta";
 import type { ContractStatus, DashboardSummary } from "@/types";
 import { Alert } from "@/components/ui/Alert";
 import { Badge } from "@/components/ui/Badge";
@@ -154,8 +155,38 @@ export function DashboardView() {
             />
           </div>
 
+          <div className="grid gap-4 sm:grid-cols-3">
+            <Kpi icon="rupee" label="Savings potential" value={<span title={formatINR(summary.savings.potential)}>{formatINRCompact(summary.savings.potential)}</span>} note="If every negotiation reaches its target" href="/negotiations" />
+            <Kpi icon="scale" label="Savings proposed" value={<span title={formatINR(summary.savings.proposed)}>{formatINRCompact(summary.savings.proposed)}</span>} note="From the best live offers" href="/negotiations" />
+            <Kpi icon="chart" label="Savings realised" value={<span title={formatINR(summary.savings.realised)}>{formatINRCompact(summary.savings.realised)}</span>} note="Approved negotiations only" href="/optimization" />
+          </div>
+
+          <Card>
+            <CardHeader
+              title="Negotiations in progress"
+              description={summary.negotiationsInProgress.awaitingApproval > 0 ? `${summary.negotiationsInProgress.count} open, ${summary.negotiationsInProgress.awaitingApproval} waiting for approval.` : `${summary.negotiationsInProgress.count} open.`}
+            />
+            {summary.negotiationsInProgress.items.length === 0 ? (
+              <p className="p-5 text-sm text-slate-500">
+                No open negotiations. <Link href="/negotiations" className="font-medium text-teal-700 hover:underline">Open Negotiations</Link> to start one before your next renewal.
+              </p>
+            ) : (
+              <ul className="divide-y divide-slate-100">
+                {summary.negotiationsInProgress.items.map((n) => (
+                  <li key={n._id} className="flex items-center justify-between gap-3 px-5 py-3 text-sm">
+                    <div className="min-w-0">
+                      <Link href={`/negotiations/${n._id}`} className="font-medium text-slate-900 hover:text-teal-700 hover:underline">{n.title}</Link>
+                      <p className="text-xs text-slate-500">{n.vendorName} · {formatINR(n.baselineValue)} a year</p>
+                    </div>
+                    <Badge tone={NEGOTIATION_TONE[n.status]}>{NEGOTIATION_LABEL[n.status]}</Badge>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Card>
+
           <div className="grid gap-6 lg:grid-cols-3">
-            <Card className="lg:col-span-2">
+            <Card className="min-w-0 lg:col-span-2">
               <CardHeader title="Upcoming renewals" description="Contracts ending in the next 90 days, soonest first." />
               {summary.upcomingRenewals.length === 0 ? (
                 <EmptyState icon={<Icon name="calendar" />} title="No renewals in the next 90 days" description="When a contract is due to end soon, it will appear here." />

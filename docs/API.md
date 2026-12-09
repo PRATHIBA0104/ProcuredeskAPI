@@ -50,6 +50,57 @@ Rules: end date after start date; renewal date within the term; contract number 
 |---|---|---|---|
 | GET | `/dashboard/summary` | any | `kpis { activeVendors, totalVendors, activeContracts, expiringContracts, annualCommitment, noticeAlerts }`, `statusCounts`, `spendByCategory[]`, `upcomingRenewals[]` (next 8, soonest first), `recentActivity[]` (last 8). Scoped to the caller's organization. |
 
+## Team (admin only)
+
+| Method | Path | Notes |
+|---|---|---|
+| GET | `/users` | `{ users[] }` of your organization |
+| POST | `/users` | `name, email, role, password` -> 201. 409 if the email exists |
+| PATCH | `/users/:id` | `name, role, isActive`. You cannot change your own role or deactivate yourself (400) |
+| POST | `/users/:id/reset-password` | `{ newPassword }` set by the admin |
+
+## Negotiations
+
+| Method | Path | Access | Notes |
+|---|---|---|---|
+| GET | `/negotiations` | any | Query `page, limit, status, search`. Items carry `vendor`, `offerCount`, `savings` |
+| POST | `/negotiations` | write | `vendorId, title` required; `contractId, baselineValue, targetValue, benchmarkValue, notes`. Baseline defaults to the contract's annual value |
+| GET / PATCH | `/negotiations/:id` | any / write | Detail includes `offers[]`, `savings { potential, proposed, realised, percent }` |
+| POST | `/negotiations/:id/offers` | write | `{ party: "us"|"vendor", amount, note? }`. Only while in progress |
+| POST | `/negotiations/:id/status` | write (approve/reject: manage) | `{ status, finalValue?, note? }`. draft -> in_progress -> agreed (needs `finalValue`) -> approved / rejected; rejected can reopen |
+
+## Procurement
+
+| Method | Path | Access | Notes |
+|---|---|---|---|
+| GET / POST | `/procurement` | any / write | Create: `title, estimatedCost` required; `category, description, neededBy` |
+| GET / PATCH | `/procurement/:id` | any / write | Detail has `quotes[]`, `comparison` (ranked rows with lowest / fastest / within-budget) and `purchaseOrder`. Edit only while draft or rejected |
+| POST | `/procurement/:id/quotes` | write | `vendorId, amount, deliveryDays?, validUntil?, notes?`. One quote per vendor |
+| DELETE | `/procurement/:id/quotes/:quoteId` | write | |
+| POST | `/procurement/:id/status` | write (approve/reject: manage) | `{ status, note? }`. Submitting needs at least one quote |
+| POST | `/procurement/:id/select-quote` | write | `{ quoteId }`, once approved |
+| POST | `/procurement/:id/order` | write | Creates the purchase order (needs a chosen quote) |
+| GET | `/procurement/orders` | any | Purchase orders, paged |
+| POST | `/procurement/orders/:id/receive` | write | `{ invoiceNumber?, invoiceAmount? }` closes the request |
+
+## Analytics
+
+| Method | Path | Notes |
+|---|---|---|
+| GET | `/analytics/spend?year=` | `months[12], totals, previousYear, comparison, byVendor, byContract, byCategory` |
+| GET | `/analytics/optimization` | `opportunities[], estimatedSaving, comparison[], savings, realisedItems[], assumptions` |
+| GET | `/analytics/reports/:type?format=json|csv&year=` | type is `vendors, contracts, renewals, negotiations, spend, savings`. CSV is a download |
+
+## Notifications
+
+| Method | Path | Notes |
+|---|---|---|
+| GET | `/notifications` | `{ items[], unreadCount }`. Contract alerts are refreshed first (at most every 5 minutes) |
+| GET | `/notifications/unread-count` | |
+| POST | `/notifications/read-all`, `/notifications/:id/read` | Marks read for the caller only |
+
+The dashboard summary also returns `savings { potential, proposed, realised }` and `negotiationsInProgress { count, awaitingApproval, items[] }`.
+
 ## Health
 
 `GET /health` -> `{ success: true, status: "ok" }`

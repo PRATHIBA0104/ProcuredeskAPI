@@ -1,17 +1,14 @@
-# Remaining 55%: future development plan
+# Future scope
 
-The data model already carries the fields these modules need (`totalValue`, `annualValue`, `pricingModel`, `paymentTerms`, `noticePeriodDays`, `autoRenew`), so they plug in without rework.
+All 100 EP of the original plan are built. What is left is depth, not breadth.
 
-| Module | EP | Outline | Builds on |
-|---|---|---|---|
-| M1.6 Admin user management | 2 | Invite/add users, change roles, deactivate users; password reset by email | users, RBAC |
-| M2.4 / M2.5 Dashboard extensions | 3 | Savings KPIs (potential, proposed, realised); negotiations in progress | negotiations |
-| M5 Procurement | 12 | Purchase requests, approval workflow, quotes comparison, purchase orders | vendors |
-| M6 Negotiation | 14 | Negotiation cases per contract, targets and benchmarks, offers and counter-offers, clause library, outcome and savings tracking | contracts |
-| M7 Spend analysis | 7 | Spend ingestion, categories, trends, maverick spend, vendor concentration | contracts, vendors |
-| M8 Cost optimization | 7 | Overlap and unused-licence detection, consolidation suggestions, savings opportunities | spend |
-| M9 Reports | 6 | Exportable renewal, spend and savings reports (PDF/CSV), scheduled reports | all |
-| M10 Notifications | 4 | Email/in-app alerts before notice deadlines and expiries | contracts |
-| **Total** | **55** | | |
-
-Technical hardening for production: httpOnly cookie sessions with CSRF protection, object storage and virus scanning for documents, MongoDB aggregation or caching for dashboard totals, audit-log viewer, CI pipeline, and end-to-end tests against the real stack.
+| Area | Idea |
+|---|---|
+| Email | Invitation and password-reset emails; email copies of notifications |
+| Scheduler | A background job (cron) so alerts are created without anyone opening the app |
+| Negotiation | Clause library; attach documents to a negotiation; multi-level approval |
+| Procurement | Multi-step approval by amount; budget codes; goods-received matching against invoices |
+| Spend | Import real invoices (CSV) so spend is measured, not estimated; maverick-spend detection |
+| Optimization | Learn the savings percentages from the organization's own approved negotiations |
+| Reports | PDF export and scheduled reports |
+| Security and operations | httpOnly cookie sessions with CSRF protection; object storage and virus scanning for documents; audit-log viewer; CI pipeline; end-to-end tests on the real stack; MongoDB aggregation or caching for dashboard totals |

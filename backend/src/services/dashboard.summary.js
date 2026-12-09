@@ -1,5 +1,6 @@
 // Pure function (no database): turns an organization's vendors, contracts and activity into the
 // dashboard numbers. Kept separate from the database code so it can be unit-tested exactly.
+const { summarizeSavings } = require('./negotiation.savings');
 const { effectiveStatus, daysUntil, noticeDeadline, DAY_MS, EXPIRING_WINDOW_DAYS } = require('./contractStatus');
 
 const RENEWAL_LIST_SIZE = 8;
@@ -9,7 +10,7 @@ function round2(n) {
   return Math.round(n * 100) / 100;
 }
 
-function computeSummary({ vendors, contracts, activity }, now = new Date()) {
+function computeSummary({ vendors, contracts, activity, negotiations = [] }, now = new Date()) {
   const vendorById = new Map(vendors.map((v) => [String(v._id), v]));
 
   const statusCounts = { draft: 0, active: 0, expiring: 0, expired: 0, terminated: 0 };
@@ -55,6 +56,23 @@ function computeSummary({ vendors, contracts, activity }, now = new Date()) {
 
   upcoming.sort((a, b) => new Date(a.endDate) - new Date(b.endDate));
 
+  // Negotiations in progress: anything still moving (draft, in progress, or agreed and awaiting approval).
+  const live = negotiations.filter((n) => ['draft', 'in_progress', 'agreed'].includes(n.status));
+  const negotiationsInProgress = {
+    count: live.length,
+    awaitingApproval: live.filter((n) => n.status === 'agreed').length,
+    items: live
+      .sort((a, b) => new Date(b.updatedAt || 0) - new Date(a.updatedAt || 0))
+      .slice(0, 5)
+      .map((n) => ({
+        _id: n._id,
+        title: n.title,
+        status: n.status,
+        vendorName: vendorById.get(String(n.vendorId))?.name || 'Unknown vendor',
+        baselineValue: n.baselineValue,
+      })),
+  };
+
   return {
     asOf: now.toISOString(),
     expiringWindowDays: EXPIRING_WINDOW_DAYS,
@@ -67,6 +85,8 @@ function computeSummary({ vendors, contracts, activity }, now = new Date()) {
       // notice deadline falling in the next 30 days (or already passed while the contract is still in force)
       noticeAlerts: upcoming.filter((u) => u.daysToNoticeDeadline <= NOTICE_ALERT_DAYS).length,
     },
+    savings: summarizeSavings(negotiations),
+    negotiationsInProgress,
     statusCounts,
     spendByCategory: [...byCategory.values()]
       .map((r) => ({ ...r, annualValue: round2(r.annualValue) }))

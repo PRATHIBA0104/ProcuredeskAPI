@@ -1,6 +1,6 @@
 # ProcureDesk: B2B Contract Negotiation and Procurement Advisory
 
-A multi-tenant web app for a procurement advisory team to keep an organization's **vendors**, **contracts** and **renewal deadlines** in one place. This repository holds the **first 45% of the full product**: the foundation, authentication, vendor management, contract management (with document upload) and a live dashboard. The remaining 55% is documented in [docs/FUTURE_SCOPE.md](docs/FUTURE_SCOPE.md).
+A multi-tenant web app for a procurement advisory team to keep an organization's **vendors**, **contracts** and **renewal deadlines** in one place. It covers the **whole planned scope (100 EP)**: foundation, authentication and team management, vendors, contracts with documents, a live dashboard, **negotiations** (offers, approval, savings), **procurement** (quotes, approval, purchase orders), **spend analysis**, **savings ideas**, **reports** (CSV) and **in-app notifications**. What is deliberately not built (email, a background scheduler, invoice import) is listed in [docs/FUTURE_SCOPE.md](docs/FUTURE_SCOPE.md).
 
 | Layer | Technology |
 |---|---|

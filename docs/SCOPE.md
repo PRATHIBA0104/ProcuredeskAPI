@@ -9,7 +9,7 @@ Mid-size companies sign dozens of software and vendor contracts and routinely ov
 | # | Assumption |
 |---|---|
 | A1 | Multi-tenant: every record belongs to an **Organization** (the client). Users only see their own organization's data. |
-| A2 | Registering creates a new Organization and its first `admin` user. Additional users are added by an admin (admin user management belongs to the remaining 55%). |
+| A2 | Registering creates a new Organization and its first `admin` user. Additional users are added by an admin on the Team page. |
 | A3 | Currency is INR (₹), formatted with the Indian digit grouping (10,00,000). Stored as plain numbers (rupees). |
 | A4 | Contract documents are stored on local disk in development (`backend/uploads`), PDF/DOC/DOCX only, 10 MB limit. Cloud storage is future scope. |
 | A5 | JWT is sent in an `Authorization: Bearer` header. Token lifetime 8h. No refresh tokens in v1. |
@@ -43,13 +43,13 @@ Total project = **100 effort points (EP)**. One EP is roughly the same amount of
 | M1.3 | Role-based access control | 2 | Yes |
 | M1.4 | Protected routes (frontend + API) | 1 | Yes |
 | M1.5 | Profile view/edit, change password | 1 | Yes |
-| M1.6 | Admin user management (add, change role, deactivate users) | 2 | No |
+| M1.6 | Admin user management (add, change role, deactivate users) | 2 | Yes (added in release 2) |
 | **M2** | **Dashboard** | **8** | |
 | M2.1 | KPI cards: total vendors, active contracts, annual contract value | 3 | Yes |
 | M2.2 | Upcoming renewals widget | 1 | Yes |
 | M2.3 | Recent activity feed | 1 | Yes |
-| M2.4 | Savings KPIs (potential / proposed / realised) | 2 | No |
-| M2.5 | Negotiations in progress | 1 | No |
+| M2.4 | Savings KPIs (potential / proposed / realised) | 2 | Yes (added in release 2) |
+| M2.5 | Negotiations in progress | 1 | Yes (added in release 2) |
 | **M3** | **Vendor Management** | **10** | |
 | M3.1 | Vendor CRUD | 4 | Yes |
 | M3.2 | Category, status, contact details | 2 | Yes |
@@ -64,33 +64,33 @@ Total project = **100 effort points (EP)**. One EP is roughly the same amount of
 | M4.5 | Search, filter, sort, pagination | 2 | Yes |
 | M4.6 | Renewal tracking: renewal date and notice-deadline calculation | 1 | Yes |
 | **M5** | **Procurement Management** | **12** | |
-| M5.1 | Procurement request CRUD | 3 | No |
-| M5.2 | Request status workflow with approval | 3 | No |
-| M5.3 | Vendor quotation entry | 2 | No |
-| M5.4 | Quotation comparison | 2 | No |
-| M5.5 | Purchase and cost records | 2 | No |
+| M5.1 | Procurement request CRUD | 3 | Yes (release 2) |
+| M5.2 | Request status workflow with approval | 3 | Yes (release 2) |
+| M5.3 | Vendor quotation entry | 2 | Yes (release 2) |
+| M5.4 | Quotation comparison | 2 | Yes (release 2) |
+| M5.5 | Purchase and cost records | 2 | Yes (release 2) |
 | **M6** | **Negotiation Management** | **14** | |
-| M6.1 | Negotiation CRUD linked to vendor and contract | 3 | No |
-| M6.2 | Offer / counteroffer history | 4 | No |
-| M6.3 | Negotiation status workflow | 2 | No |
-| M6.4 | Final value and savings calculation (potential / proposed / realised) | 3 | No |
-| M6.5 | Outcome approval | 2 | No |
+| M6.1 | Negotiation CRUD linked to vendor and contract | 3 | Yes (release 2) |
+| M6.2 | Offer / counteroffer history | 4 | Yes (release 2) |
+| M6.3 | Negotiation status workflow | 2 | Yes (release 2) |
+| M6.4 | Final value and savings calculation (potential / proposed / realised) | 3 | Yes (release 2) |
+| M6.5 | Outcome approval | 2 | Yes (release 2) |
 | **M7** | **Spend Analysis** | **7** | |
-| M7.1 | Vendor-wise and contract-wise spend | 2 | No |
-| M7.2 | Monthly and annual expenditure | 2 | No |
-| M7.3 | Charts | 2 | No |
-| M7.4 | Period comparisons | 1 | No |
+| M7.1 | Vendor-wise and contract-wise spend | 2 | Yes (release 2) |
+| M7.2 | Monthly and annual expenditure | 2 | Yes (release 2) |
+| M7.3 | Charts | 2 | Yes (release 2) |
+| M7.4 | Period comparisons | 1 | Yes (release 2) |
 | **M8** | **Cost Optimization** | **7** | |
-| M8.1 | Savings opportunity rules | 3 | No |
-| M8.2 | Procurement recommendations | 2 | No |
-| M8.3 | Original vs proposed comparison | 1 | No |
-| M8.4 | Realised savings tracking | 1 | No |
+| M8.1 | Savings opportunity rules | 3 | Yes (release 2) |
+| M8.2 | Procurement recommendations | 2 | Yes (release 2) |
+| M8.3 | Original vs proposed comparison | 1 | Yes (release 2) |
+| M8.4 | Realised savings tracking | 1 | Yes (release 2) |
 | **M9** | **Reports & Analytics** | **6** | |
-| M9.1 | Vendor, contract, renewal, negotiation, spend, savings reports | 4 | No |
-| M9.2 | CSV export | 2 | No |
+| M9.1 | Vendor, contract, renewal, negotiation, spend, savings reports | 4 | Yes (release 2) |
+| M9.2 | CSV export | 2 | Yes (release 2) |
 | **M10** | **Notifications** | **4** | |
-| M10.1 | Renewal and expiry alerts | 2 | No |
-| M10.2 | Negotiation and approval notifications | 2 | No |
+| M10.1 | Renewal and expiry alerts | 2 | Yes (release 2) |
+| M10.2 | Negotiation and approval notifications | 2 | Yes (release 2) |
 | | **Total** | **100** | |
 
 ### 4.2 Selected individual scope
@@ -171,7 +171,7 @@ Request pipeline: `helmet` -> `cors` -> rate limiter -> JSON parser -> route -> 
 
 ### Frontend routes
 
-`/login`, `/register`, `/dashboard`, `/vendors`, `/vendors/new`, `/vendors/[id]`, `/contracts`, `/contracts/new`, `/contracts/[id]`, `/profile`
+`/login`, `/register`, `/dashboard`, `/vendors`, `/vendors/new`, `/vendors/[id]`, `/contracts`, `/contracts/new`, `/contracts/[id]`, `/profile`, `/negotiations`, `/negotiations/new`, `/negotiations/[id]`, `/procurement`, `/procurement/new`, `/procurement/[id]`, `/spend`, `/optimization`, `/reports`, `/notifications`, `/team`
 
 ## 8. Progress ledger (updated as work is verified)
 
@@ -191,13 +191,24 @@ Request pipeline: `helmet` -> `cors` -> rate limiter -> JSON parser -> route -> 
 
 | Effort ledger | Planned EP | Completed and verified EP |
 |---|---|---|
-| Whole project | 100 | 45 |
+| Whole project | 100 | 100 built (45 verified on the developer's MongoDB; the other 55 verified in a MongoDB-compatible sandbox, see TESTING.md) |
 | My individual scope | 45 | 45 (F1 = 2, F2 = 2, F3 = 3, F4 = 1, Auth = 8, Vendors = 10, Contracts = 14, Dashboard = 5) |
 
 **Addition requested by the instructor (not part of the EP count):** customer onboarding landing page at `/` plus an in-app first-run "Get started" checklist on the dashboard. Verified with 15 browser checks against a mock API (content, anchors, FAQ, mobile width with no sideways scroll, signed-in header, checklist ticking from real data).
 
 **Crediting rule:** each feature's points cover model, API, UI and tests. Where a feature has both a backend and a UI, the backend is credited at half its points once its tests pass, and the other half when the UI is built and checked. The UI halves are credited because their browser checks passed.
 
-## 9. Remaining 55% (future development scope)
+## 9. Release 2: the former "remaining 55%" (built)
 
-M1.6 Admin user management, M2.4 and M2.5 savings and negotiation KPIs, M5 Procurement (12), M6 Negotiation (14), M7 Spend Analysis (7), M8 Cost Optimization (7), M9 Reports (6), M10 Notifications (4). Total 55 EP.
+| Module | EP | What exists | Honest limits |
+|---|---|---|---|
+| M1.6 Team management | 2 | Admin adds users, changes roles, deactivates, sets a new password | No invitation email and no emailed reset: the admin hands over a temporary password |
+| M2.4 / M2.5 Dashboard | 3 | Savings potential / proposed / realised, negotiations in progress | |
+| M5 Procurement | 12 | Requests, quotes with comparison (lowest, fastest, within estimate), approval, purchase orders (PO-0001...), receive with invoice | Approval is single-step (manager or admin) |
+| M6 Negotiation | 14 | Cases linked to vendor and contract, offers and counter-offers, status workflow, final value, savings, manager approval | No clause library |
+| M7 Spend analysis | 7 | Month, vendor, category and contract views, year comparison, SVG chart | Spend is an estimate: annual contract value spread over active days, plus purchase orders. It is not read from invoices |
+| M8 Cost optimization | 7 | Opportunity rules, original vs proposed, realised savings | Percentages (8, 10, 10) are rules of thumb and labelled as estimates |
+| M9 Reports | 6 | Six reports, on-screen preview, CSV with formula-injection guard | No PDF export, no scheduled reports |
+| M10 Notifications | 4 | In-app alerts for notice deadlines, expiries, approvals and decisions, bell with unread count | Generated when the app is used (checked at most every 5 minutes per organization). No email, no background scheduler |
+
+Rule: every figure on these screens is computed from stored records. Nothing is hard-coded.

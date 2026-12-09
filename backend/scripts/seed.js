@@ -10,6 +10,12 @@ const User = require('../src/models/User');
 const Vendor = require('../src/models/Vendor');
 const Contract = require('../src/models/Contract');
 const ActivityLog = require('../src/models/ActivityLog');
+const Negotiation = require('../src/models/Negotiation');
+const Notification = require('../src/models/Notification');
+const ProcurementRequest = require('../src/models/ProcurementRequest');
+const PurchaseOrder = require('../src/models/PurchaseOrder');
+const negotiations = require('../src/services/negotiation.service');
+const procurement = require('../src/services/procurement.service');
 
 const DEMO_ORG = 'Demo Industries Pvt Ltd';
 const DEMO_PASSWORD = 'Demo@12345';
@@ -55,7 +61,7 @@ async function main() {
   const existing = await Organization.findOne({ name: DEMO_ORG });
   if (existing) {
     const filter = { organizationId: existing._id };
-    await Promise.all([Contract.deleteMany(filter), Vendor.deleteMany(filter), ActivityLog.deleteMany(filter), User.deleteMany(filter)]);
+    await Promise.all([Contract.deleteMany(filter), Vendor.deleteMany(filter), ActivityLog.deleteMany(filter), User.deleteMany(filter), Negotiation.deleteMany(filter), Notification.deleteMany(filter), ProcurementRequest.deleteMany(filter), PurchaseOrder.deleteMany(filter)]);
     await Organization.deleteOne({ _id: existing._id });
   }
 
@@ -70,8 +76,9 @@ async function main() {
     vendors[v.name] = doc;
   }
 
+  const contracts = {};
   for (const [vendor, title, number, status, s, e, total, notice, autoRenew, pricingModel, paymentTerms] of CONTRACTS) {
-    await Contract.create({
+    contracts[title] = await Contract.create({
       organizationId: org._id,
       vendorId: vendors[vendor]._id,
       title,
@@ -89,12 +96,46 @@ async function main() {
     });
   }
 
+  // Negotiations and purchase requests go through the real services, so the demo data obeys the same rules as live data.
+  const [, manager, analyst] = users.map((u) => u.toObject());
+  const neg = async (vendor, contract, title, body) => (await negotiations.create(analyst, { vendorId: vendors[vendor]._id, contractId: contracts[contract]._id, title, ...body }))._id;
+  const nCrm = await neg('Salesforce', 'Salesforce CRM Licences', 'CRM renewal 2027', { baselineValue: 4800000, targetValue: 4200000, benchmarkValue: 4100000 });
+  await negotiations.changeStatus(analyst, nCrm, { status: 'in_progress' });
+  await negotiations.addOffer(analyst, nCrm, { party: 'vendor', amount: 4700000, note: 'Opening renewal quote' });
+  await negotiations.addOffer(analyst, nCrm, { party: 'us', amount: 4200000, note: 'Counter based on market benchmark' });
+  await negotiations.addOffer(analyst, nCrm, { party: 'vendor', amount: 4450000 });
+  const nSlack = await neg('Slack Technologies', 'Slack Business+ Subscription', 'Slack renewal', { baselineValue: 1260000, targetValue: 1100000 });
+  await negotiations.changeStatus(analyst, nSlack, { status: 'in_progress' });
+  await negotiations.addOffer(analyst, nSlack, { party: 'vendor', amount: 1180000 });
+  await negotiations.changeStatus(analyst, nSlack, { status: 'agreed', finalValue: 1120000 });
+  const nAws = await neg('Amazon Web Services India', 'AWS Enterprise Agreement', 'AWS committed-use discount', { baselineValue: 18000000, targetValue: 16500000 });
+  await negotiations.changeStatus(analyst, nAws, { status: 'in_progress' });
+  await negotiations.addOffer(analyst, nAws, { party: 'vendor', amount: 17100000 });
+  await negotiations.changeStatus(analyst, nAws, { status: 'agreed', finalValue: 16900000 });
+  await negotiations.changeStatus(manager, nAws, { status: 'approved', note: 'Good result, go ahead.' });
+
+  const quote = (vendor, amount, deliveryDays) => ({ vendorId: vendors[vendor]._id, amount, deliveryDays });
+  const req = (title, category, estimatedCost) => procurement.create(analyst, { title, category, estimatedCost, description: 'Raised from the demo data.' });
+  const rLaptops = await req('30 developer laptops', 'hardware', 3600000);
+  await procurement.addQuote(analyst, rLaptops._id, quote('Dell Technologies', 3450000, 14));
+  await procurement.addQuote(analyst, rLaptops._id, quote('Airtel Business', 3720000, 7));
+  await procurement.changeStatus(analyst, rLaptops._id, { status: 'submitted' });
+  const rEdr = await req('Extra endpoint licences', 'security', 450000);
+  await procurement.addQuote(analyst, rEdr._id, quote('CrowdStrike', 430000, 2));
+  await procurement.changeStatus(analyst, rEdr._id, { status: 'submitted' });
+  await procurement.changeStatus(manager, rEdr._id, { status: 'approved' });
+  const rEdrQuote = (await procurement.getById(org._id, rEdr._id)).quotes[0]._id;
+  await procurement.selectQuote(analyst, rEdr._id, rEdrQuote);
+  const { purchaseOrder } = await procurement.createOrder(analyst, rEdr._id);
+  await procurement.receiveOrder(analyst, purchaseOrder._id, { invoiceNumber: 'CS-2026-114', invoiceAmount: 430000 });
+  await req('Office network upgrade', 'telecom', 800000); // left as a draft
+
   await ActivityLog.insertMany([
     { organizationId: org._id, userId: admin._id, userName: admin.name, action: 'register', entityType: 'user', entityId: admin._id, summary: `${admin.name} created ${DEMO_ORG}` },
     { organizationId: org._id, userId: admin._id, userName: admin.name, action: 'create', entityType: 'vendor', summary: `${admin.name} loaded demo vendors and contracts` },
   ]);
 
-  console.log(`Seeded "${DEMO_ORG}": ${USERS.length} users, ${VENDORS.length} vendors, ${CONTRACTS.length} contracts.`);
+  console.log(`Seeded "${DEMO_ORG}": ${USERS.length} users, ${VENDORS.length} vendors, ${CONTRACTS.length} contracts, 3 negotiations, 3 purchase requests and 1 purchase order.`);
   console.log(`Sign in as admin@demo.procuredesk.in / ${DEMO_PASSWORD}  (also manager@, analyst@, viewer@ with the same password)`);
 }
 

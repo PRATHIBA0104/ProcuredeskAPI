@@ -143,4 +143,157 @@ export interface DashboardSummary {
   spendByCategory: { category: VendorCategory; annualValue: number; contracts: number }[];
   upcomingRenewals: DashboardRenewal[];
   recentActivity: { _id: string; action: string; entityType: string; summary: string; userName: string; createdAt: string }[];
+  savings: { potential: number; proposed: number; realised: number };
+  negotiationsInProgress: {
+    count: number;
+    awaitingApproval: number;
+    items: { _id: string; title: string; status: NegotiationStatus; vendorName: string; baselineValue: number }[];
+  };
+}
+
+// ---- Negotiations ----
+export type NegotiationStatus = "draft" | "in_progress" | "agreed" | "approved" | "rejected" | "cancelled";
+
+export interface Savings {
+  potential: number;
+  proposed: number;
+  realised: number;
+  percent: number;
+}
+
+export interface Offer {
+  _id: string;
+  party: "us" | "vendor";
+  amount: number;
+  note?: string;
+  createdByName?: string;
+  createdAt: string;
+}
+
+export interface Negotiation {
+  _id: string;
+  vendorId: string;
+  contractId?: string;
+  vendor: { _id: string; name: string; category?: string } | null;
+  contract?: { _id: string; title: string; endDate: string; annualValue?: number } | null;
+  title: string;
+  status: NegotiationStatus;
+  baselineValue: number;
+  targetValue?: number;
+  benchmarkValue?: number;
+  finalValue?: number;
+  offers: Offer[];
+  offerCount?: number;
+  notes?: string;
+  decision?: { outcome: "approved" | "rejected"; byName?: string; at?: string; note?: string };
+  savings: Savings;
+  createdAt: string;
+  updatedAt: string;
+}
+
+// ---- Procurement ----
+export type RequestStatus = "draft" | "submitted" | "approved" | "rejected" | "ordered" | "closed" | "cancelled";
+
+export interface Quote {
+  _id: string;
+  vendorId: string;
+  vendorName: string;
+  amount: number;
+  deliveryDays?: number;
+  validUntil?: string;
+  notes?: string;
+}
+
+export interface QuoteRow extends Quote {
+  rank: number;
+  isLowest: boolean;
+  isFastest: boolean;
+  vsLowest: number;
+  vsEstimate: number;
+  withinBudget: boolean;
+  expired: boolean;
+}
+
+export interface PurchaseOrder {
+  _id: string;
+  poNumber: string;
+  requestId: string;
+  vendorId: string;
+  vendorName?: string;
+  title: string;
+  amount: number;
+  status: "ordered" | "received";
+  orderedAt: string;
+  receivedAt?: string;
+  invoiceNumber?: string;
+  invoiceAmount?: number;
+}
+
+export interface ProcurementRequest {
+  _id: string;
+  title: string;
+  description?: string;
+  category: VendorCategory;
+  estimatedCost: number;
+  neededBy?: string;
+  status: RequestStatus;
+  quotes: Quote[];
+  quoteCount?: number;
+  lowestQuote?: number | null;
+  selectedQuoteId?: string;
+  requestedByName?: string;
+  decision?: { outcome: "approved" | "rejected"; byName?: string; at?: string; note?: string };
+  comparison: { rows: QuoteRow[]; lowest: number | null; fastest: number | null; spread: number };
+  purchaseOrder: PurchaseOrder | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+// ---- Spend, optimization, reports, notifications ----
+export interface SpendSummary {
+  year: number;
+  months: { month: number; label: string; contracts: number; purchases: number; total: number }[];
+  totals: { contracts: number; purchases: number; total: number };
+  previousYear: { year: number; total: number; months: number[] };
+  comparison: { change: number; changePercent: number | null };
+  byVendor: { vendorId: string; name: string; total: number; share: number }[];
+  byContract: { contractId: string; title: string; vendorName: string; total: number; share: number }[];
+  byCategory: { category: VendorCategory; total: number; share: number }[];
+}
+
+export interface Opportunity {
+  id: string;
+  rule: string;
+  title: string;
+  detail: string;
+  recommendation: string;
+  estimatedSaving: number | null;
+  link: string;
+}
+
+export interface Optimization {
+  opportunities: Opportunity[];
+  estimatedSaving: number;
+  comparison: { _id: string; title: string; vendorName: string; status: NegotiationStatus; original: number; proposed: number | null; saving: number | null; percent: number | null }[];
+  savings: { potential: number; proposed: number; realised: number };
+  realisedItems: { _id: string; title: string; vendorName: string; realised: number; decidedAt?: string }[];
+  assumptions: { consolidationPercent: number; renewalPercent: number; seatReviewPercent: number };
+}
+
+export interface Report {
+  title: string;
+  generatedAt: string;
+  columns: { key: string; label: string }[];
+  rows: Record<string, string | number>[];
+}
+
+export interface AppNotification {
+  _id: string;
+  type: "notice_deadline" | "expiry" | "negotiation" | "procurement";
+  severity: "info" | "warning" | "critical";
+  title: string;
+  message: string;
+  link?: string;
+  read: boolean;
+  createdAt: string;
 }

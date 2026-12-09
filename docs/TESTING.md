@@ -13,6 +13,16 @@
 
 Note: the development sandbox has no MongoDB, so database-backed tests and the seed script were run by the developer on a real MongoDB 7.0. The browser tests ran against a stand-in API, so the manual checklist below is the final proof that the real frontend and real backend agree.
 
+## Release 2 (negotiation, procurement, spend, savings, reports, notifications, team)
+
+| Check | Result | Where |
+|---|---|---|
+| Whole backend suite (312 tests: the original ones plus new tests for users, negotiations, notifications, procurement, analytics and the pure calculation modules) | 307 passed, 5 failed | Development sandbox on FerretDB 1.24 (a MongoDB-compatible server) |
+| `next build`, ESLint, `tsc --noEmit` | Clean | Development sandbox |
+| Browser run of the new screens against the **real backend** (negotiation flow, procurement flow through to a received purchase order, spend, savings ideas, CSV download, notifications, team, viewer restrictions, no horizontal scroll at phone width, no console errors) | 33 of 34 passed on the first run; the one failure was a real layout bug on the dashboard at phone width, fixed and re-checked | Development sandbox |
+
+The 5 failures are old vendor/contract tests (case-insensitive sort, a `$lookup`/aggregation count, a partial unique index, and one document-delete test) that rely on MongoDB features FerretDB does not have. They passed on the developer's MongoDB 7.0 before this release. **Please run `npm test` on your own MongoDB to confirm the full suite is green**: that has not been done for release 2. In the browser run, two small sandbox shims stood in for missing FerretDB features (collation and `$ifNull`); they live outside the project.
+
 ## Database-free unit tests (122)
 
 * HTTP basics, security headers, 404, malformed JSON.
@@ -36,3 +46,15 @@ Tenant isolation (read, edit, deactivate, list, search, create with a foreign id
 7. Sign out; sign in as `viewer@demo.procuredesk.in`: no Add/Edit/Deactivate/Upload buttons; open `/vendors/new`: told the role is read-only.
 8. Register a second organization; confirm it sees none of the first organization's data.
 9. Narrow the window to a phone width: menu opens as a drawer, tables scroll inside their card.
+
+## Manual checklist for release 2 (with `npm run seed` data)
+
+1. Sign in as `manager@demo.procuredesk.in`. Dashboard shows savings potential, proposed and realised, and two negotiations in progress.
+2. Negotiations: open *CRM renewal 2027*, record an offer, see proposed saving change. Open *Slack renewal* (awaiting approval) and **Approve** it as a manager.
+3. Sign in as `analyst@`: the Approve button is not offered on an agreed negotiation.
+4. Procurement: open *30 developer laptops* (awaiting approval), approve, choose a quote, **Create purchase order**, then **Mark as received** with an invoice number. Check the Purchase orders tab.
+5. Spend analysis: the chart, the tables and the note on how spend is measured.
+6. Savings ideas: opportunities labelled as estimates; original vs proposed table.
+7. Reports: preview each of the six, download a CSV, open it in Excel.
+8. Notifications: the bell count, **Mark all as read**.
+9. Sign in as `admin@`: Team page. Add a user, change a role, deactivate, set a password. A viewer sees no Team link.

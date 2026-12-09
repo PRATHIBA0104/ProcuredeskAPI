@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/Badge";
 import { useAuth } from "@/context/AuthContext";
 import { initials, ROLE_LABEL } from "@/lib/format";
 import { titleForPath } from "./nav";
+import { NotificationBell } from "./NotificationBell";
 
 export function Topbar({ onOpenMenu }: { onOpenMenu: () => void }) {
   const { user, logout } = useAuth();
@@ -46,7 +47,9 @@ export function Topbar({ onOpenMenu }: { onOpenMenu: () => void }) {
 
       <h2 className="truncate text-sm font-semibold text-slate-900 sm:text-base">{titleForPath(pathname)}</h2>
 
-      <div className="relative ml-auto" ref={menuRef}>
+      <NotificationBell />
+
+      <div className="relative" ref={menuRef}>
         <button
           type="button"
           onClick={() => setOpen((v) => !v)}
