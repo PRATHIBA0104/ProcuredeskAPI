@@ -115,3 +115,11 @@ docs/      SCOPE.md (effort ledger), API.md, DATABASE.md, TESTING.md, CONTRIBUTI
 ## 6. More documentation
 
 [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) (deploy to Vercel + Render + Atlas) · [docs/postman](docs/postman) (Postman collection: import it, run Login first) · [docs/SCOPE.md](docs/SCOPE.md) (scope, effort ledger, assumptions) · [docs/API.md](docs/API.md) · [docs/DATABASE.md](docs/DATABASE.md) · [docs/TESTING.md](docs/TESTING.md) · [docs/CONTRIBUTION.md](docs/CONTRIBUTION.md) · [docs/FUTURE_SCOPE.md](docs/FUTURE_SCOPE.md)
+
+## Live demo
+
+* Web app: https://procuredesk-lyart.vercel.app
+* API: https://procuredeskapi.onrender.com (health check: /api/v1/health)
+* Source code: https://github.com/PRATHIBA0104/ProcuredeskAPI
+
+The API runs on Render's free plan, so the first request after a quiet period can take about a minute. Register a new organization on the web app to try it. Nothing is pre-loaded on the live site.
