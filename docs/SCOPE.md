@@ -212,3 +212,5 @@ Request pipeline: `helmet` -> `cors` -> rate limiter -> JSON parser -> route -> 
 | M10 Notifications | 4 | In-app alerts for notice deadlines, expiries, approvals and decisions, bell with unread count | Generated when the app is used (checked at most every 5 minutes per organization). No email, no background scheduler |
 
 Rule: every figure on these screens is computed from stored records. Nothing is hard-coded.
+
+**Addition (not part of the EP count): mobile app.** `mobile/` is an Expo (React Native, TypeScript, Expo Router) app covering sign-in, dashboard, vendors, contracts with documents, negotiations, procurement, spend, savings ideas, reports, notifications, team and profile, on the same API. Verified: strict `tsc`, Android and web bundles build, and a Chromium run of the web build at phone size with a mock API (sign-in, dashboard, vendors, vendor detail, spend chart; no console errors). Not verified: a physical phone or emulator, native upload and share-sheet paths, ESLint. See [MOBILE.md](MOBILE.md).
