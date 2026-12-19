@@ -27,8 +27,8 @@ function NavLink({ item, onNavigate }: { item: NavItem; onNavigate?: () => void 
 }
 
 export function SidebarContent({ orgName, onNavigate }: { orgName?: string; onNavigate?: () => void }) {
-  const { hasRole } = useAuth();
-  const account = ACCOUNT_NAV.filter((item) => !item.roles || hasRole(...item.roles));
+  const { hasRole, user } = useAuth();
+  const account = ACCOUNT_NAV.filter((item) => (!item.roles || hasRole(...item.roles)) && (!item.siteEditor || user?.canEditSite));
   return (
     <div className="flex h-full flex-col bg-slate-900">
       <div className="flex h-16 shrink-0 items-center gap-2.5 border-b border-white/10 px-5">

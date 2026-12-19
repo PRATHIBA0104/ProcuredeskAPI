@@ -5,6 +5,8 @@ export interface NavItem {
   href: string;
   label: string;
   icon: IconName;
+  /** Only shown to people allowed to edit the public website. */
+  siteEditor?: boolean;
   /** When set, only these roles see the link (the API enforces the same rule). */
   roles?: Role[];
 }
@@ -24,6 +26,7 @@ export const NAV_ITEMS: NavItem[] = [
 export const ACCOUNT_NAV: NavItem[] = [
   { href: "/notifications", label: "Notifications", icon: "bell" },
   { href: "/team", label: "Team", icon: "users", roles: ["admin"] },
+  { href: "/website", label: "Website", icon: "report", siteEditor: true },
   { href: "/profile", label: "My profile", icon: "user" },
 ];
 
