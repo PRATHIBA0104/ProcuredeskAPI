@@ -10,5 +10,6 @@ router.use('/analytics', require('./analytics.routes'));
 router.use('/users', require('./user.routes'));
 router.use('/notifications', require('./notification.routes'));
 router.use('/dashboard', require('./dashboard.routes'));
+router.use('/cms', require('./cms.routes'));
 
 module.exports = router;

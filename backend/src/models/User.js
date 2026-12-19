@@ -21,13 +21,27 @@ const userSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
+const env = require('../config/env');
+
+// True for an admin or manager whose email is on the SITE_EDITOR_EMAILS list.
+function canEditSite(user) {
+  return (
+    ['admin', 'manager'].includes(user.role) &&
+    typeof user.email === 'string' &&
+    env.siteEditorEmails.includes(user.email.toLowerCase())
+  );
+}
+
 // Never serialise the hash, even if it was selected.
 userSchema.set('toJSON', {
   transform: (doc, ret) => {
     delete ret.passwordHash;
     delete ret.__v;
+    ret.canEditSite = canEditSite(ret);
     return ret;
   },
 });
 
-module.exports = mongoose.model('User', userSchema);
+const User = mongoose.model('User', userSchema);
+User.canEditSite = canEditSite;
+module.exports = User;

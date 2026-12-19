@@ -16,6 +16,12 @@ function loadEnv() {
       .split(',')
       .map((o) => o.trim())
       .filter(Boolean),
+    // Only these accounts (and only if they are an admin or manager) may edit the public website.
+    // Customers who register their own organization are admins of THEIR data, not of the website.
+    siteEditorEmails: (process.env.SITE_EDITOR_EMAILS || '')
+      .split(',')
+      .map((e) => e.trim().toLowerCase())
+      .filter(Boolean),
   };
 
   if (!env.jwtSecret || env.jwtSecret.length < 32) {

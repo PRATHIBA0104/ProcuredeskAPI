@@ -31,7 +31,7 @@ function errorHandler(err, req, res, next) {
     message = 'Malformed JSON body';
   } else if (err.name === 'MulterError') {
     status = 400;
-    message = err.code === 'LIMIT_FILE_SIZE' ? 'File is too large (max 10 MB)' : err.message;
+    message = err.code === 'LIMIT_FILE_SIZE' ? 'The file is too large' : err.message;
   }
 
   if (status >= 500) {

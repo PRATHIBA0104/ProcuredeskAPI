@@ -38,6 +38,16 @@ const authorize =
     next();
   };
 
+// Website content (CMS) is shared by the whole platform, not by one organization, so it needs more
+// than a role: the account must be on the SITE_EDITOR_EMAILS list as well.
+const requireSiteEditor = (req, res, next) => {
+  if (!req.user) return next(new AppError('Authentication required', 401));
+  if (!User.canEditSite(req.user)) {
+    return next(new AppError('You do not have permission to manage website content', 403));
+  }
+  next();
+};
+
 const ROLES = Object.freeze({
   ADMIN: 'admin',
   MANAGER: 'manager',
@@ -46,4 +56,4 @@ const ROLES = Object.freeze({
 });
 const WRITE_ROLES = [ROLES.ADMIN, ROLES.MANAGER, ROLES.ANALYST];
 
-module.exports = { authenticate, authorize, ROLES, WRITE_ROLES };
+module.exports = { authenticate, authorize, requireSiteEditor, ROLES, WRITE_ROLES };
