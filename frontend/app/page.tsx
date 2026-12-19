@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { APP_NAME } from "@/lib/config";
-import { LandingHeader } from "@/components/landing/LandingHeader";
+import { SiteHeader } from "@/components/site/SiteHeader";
+import { SiteFooter } from "@/components/site/SiteFooter";
+import { HomeHeroText, HomeHighlights } from "@/components/site/HomeSections";
 import { DeadlineTimeline } from "@/components/landing/DeadlineTimeline";
 
 export const metadata: Metadata = {
@@ -71,27 +73,22 @@ const CONFIDENTIAL = [
 
 const FAQ = [
   ["How is the notice deadline worked out?", "It is the end date minus the notice period you enter, in days. A contract ending on 31 March with a 45 day notice period has a deadline of 14 February."],
-  ["Can I invite my team?", "Not yet. The person who registers becomes the administrator. Inviting colleagues and assigning their roles from a screen is planned. The four roles above already exist in the system."],
+  ["Can I invite my team?", "Yes. The administrator adds colleagues from the Team page and gives each one a role: viewer, analyst, manager or admin. The table above shows what each role can do."],
   ["Can I import my contracts from a spreadsheet?", "Not yet. Contracts are added one at a time, which is why the first hour goes to setup."],
   ["Which currency does it use?", "Indian rupees (INR) only, shown in the lakh and crore grouping."],
-  ["Does it help me negotiate?", "It keeps the record that negotiation depends on: terms, values and dates in one place. Negotiation workflows, such as offers and savings tracking, are planned and are not part of this release."],
+  ["Does it help me negotiate?", "Yes. You can record each negotiation with its offers and counter-offers, track procurement requests, see spend by vendor and category, and keep a list of savings ideas with their status."],
 ];
 
 export default function LandingPage() {
   return (
     <div className="min-h-screen bg-[#f6f8fa] text-[#0e1726]">
-      <LandingHeader />
+      <SiteHeader />
 
       <main>
         {/* Hero */}
         <section className="mx-auto grid max-w-6xl items-center gap-12 px-5 py-14 sm:px-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:gap-16 lg:py-24">
           <div>
-            <h1 className={`${display} max-w-xl text-4xl font-semibold leading-[1.1] tracking-tight sm:text-5xl`}>
-              Find out about a renewal before the notice window closes.
-            </h1>
-            <p className="mt-6 max-w-lg text-lg leading-relaxed text-slate-600">
-              {APP_NAME} keeps your vendors, contracts and signed documents in one place, and works out the last day you can give notice on every contract.
-            </p>
+            <HomeHeroText />
             <div className="mt-9 flex flex-wrap gap-3">
               <Link href="/register" className={primaryBtn}>
                 Create your organization
@@ -104,6 +101,8 @@ export default function LandingPage() {
           </div>
           <DeadlineTimeline />
         </section>
+
+        <HomeHighlights />
 
         {/* Onboarding path */}
         <section id="onboarding" className="scroll-mt-4 border-t border-[#d5dce4] bg-white">
@@ -258,9 +257,7 @@ export default function LandingPage() {
         </section>
       </main>
 
-      <footer className="border-t border-[#d5dce4] bg-[#f6f8fa]">
-        <div className="mx-auto max-w-6xl px-5 py-6 text-sm text-slate-500 sm:px-8">{APP_NAME}: vendor and contract records for procurement teams.</div>
-      </footer>
+      <SiteFooter />
     </div>
   );
 }
