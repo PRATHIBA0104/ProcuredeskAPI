@@ -82,6 +82,10 @@ Follow this order the first time; each step shows one feature.
 11. **Profile.** Change your name and your password.
 12. **Privacy between organizations.** Everything is scoped to your organization. Another organization's vendor or contract looks "not found", never "forbidden".
 
+## Public website and content manager
+
+The public pages (home, about, services, blog, careers, contact, clients, testimonials, FAQs, privacy, terms) are driven by the API. Set `SITE_EDITOR_EMAILS` (backend) to the emails that may edit them, sign in, and use the **Website** menu. See `docs/API.md` and `docs/TESTING.md`.
+
 ## 3. Project layout
 
 ```
