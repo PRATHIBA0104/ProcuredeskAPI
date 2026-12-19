@@ -31,3 +31,7 @@ Release 2 decisions
 * **One purchase-order counter per organization** (`poSeq`, incremented atomically), so numbers never repeat or collide.
 * **Notifications are per organization, read state per user** (`readBy`), and a `dedupeKey` stops the same alert being created twice.
 * Quotes and offers are embedded arrays: they never exist without their parent and are always read with it.
+
+## Website content (CMS) collections
+
+`sitepages` (one document per page key, `data` holds the fields), `services`, `posts`, `jobs`, `applications` (resume bytes stored in the document, not returned by default), `clients`, `testimonials`, `faqs`, `enquiries`, `media` (picture bytes). None has an `organizationId`: the public website is one site. Pictures and resumes live in MongoDB because Render's disk is wiped on every deploy.

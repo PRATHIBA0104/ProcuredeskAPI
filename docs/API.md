@@ -104,3 +104,24 @@ The dashboard summary also returns `savings { potential, proposed, realised }` a
 ## Health
 
 `GET /health` -> `{ success: true, status: "ok" }`
+
+## Website content (CMS) — `/api/v1/cms`
+
+Site content is global (one public website), not per organization.
+
+**Public (no sign-in)**
+* `GET /cms/public/pages/:key` where key is `home`, `about`, `contact`, `footer`, `privacy` or `terms`. Saved content is merged over built-in starter wording.
+* `GET /cms/public/{services,posts,clients,testimonials,faqs,jobs}` — published items only, paginated `{ data, pagination }`. Posts appear only when `publishedAt` is not in the future; jobs disappear after `closingDate`.
+* `GET /cms/public/{services,posts}/:slug`, `GET /cms/public/jobs/:id`
+* `POST /cms/public/enquiries` — contact form. `POST /cms/public/jobs/:id/apply` — multipart, optional `file` (PDF/DOC/DOCX, 5 MB) and/or `resumeLink`. Both have a stricter rate limit (10 per 15 minutes), a hidden `website` honeypot field, and the same person cannot apply to the same job twice (409).
+* `GET /cms/public/media/:id` — an uploaded picture.
+
+**Admin (sign in + admin/manager role + email listed in `SITE_EDITOR_EMAILS`)**
+* `GET /cms/admin/overview`, `POST /cms/admin/starter`
+* `GET|PUT /cms/admin/pages/:key`
+* `GET|POST /cms/admin/:collection`, `GET|PATCH|DELETE /cms/admin/:collection/:id` for `services, posts, jobs, clients, testimonials, faqs`
+* `GET /cms/admin/enquiries`, `PATCH|DELETE /cms/admin/enquiries/:id`
+* `GET /cms/admin/applications`, `PATCH|DELETE /cms/admin/applications/:id`, `GET /cms/admin/applications/:id/resume`
+* `GET|POST /cms/admin/media` (field `file`, PNG/JPEG/GIF/WebP up to 2 MB, checked by content), `DELETE /cms/admin/media/:id`
+
+Auth responses include `canEditSite`. Links must be http(s) or an uploaded-picture path; `javascript:` and `data:` links are rejected. Text is stored as plain text and shown as text, never as HTML.

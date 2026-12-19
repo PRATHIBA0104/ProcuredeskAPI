@@ -32,6 +32,7 @@ Deploy in this order: database, backend, frontend, then connect the two.
 |---|---|
 | `NODE_ENV` | `production` |
 | `MONGODB_URI` | the Atlas string from step 1 |
+| `SITE_EDITOR_EMAILS` | Comma-separated emails allowed to edit the public website (they must also be admin or manager). Without it nobody can edit the site. |
 | `JWT_SECRET` | 48+ random characters (`node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"`) |
 | `TRUST_PROXY` | `1` |
 | `CORS_ORIGIN` | your Vercel URL (set after step 3; for now `http://localhost:3000`) |

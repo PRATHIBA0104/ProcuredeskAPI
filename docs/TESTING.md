@@ -58,3 +58,12 @@ Tenant isolation (read, edit, deactivate, list, search, create with a foreign id
 7. Reports: preview each of the six, download a CSV, open it in Excel.
 8. Notifications: the bell count, **Mark all as read**.
 9. Sign in as `admin@`: Team page. Add a user, change a role, deactivate, set a password. A viewer sees no Team link.
+
+## Website content (CMS)
+
+* `backend/tests/unit/cms-routes-nodb.test.js` (30 tests, database stubbed): public pages and defaults, published-only filtering, 401/403 for people who are not site editors (including an admin whose email is not listed, and a viewer), validation (a `javascript:` link is rejected), enquiry honeypot, application rules (fake PDF, wrong extension, duplicate, closed job), picture upload checks and response headers.
+* All unit tests together: 12 suites, 193 tests passing.
+* The frontend passes `tsc`, `eslint` and `next build`, and a browser run against a fake API showed the home page headline from CMS, the services page, the Website menu, saving a page, and the add-service form.
+* **Not verified:** the new CMS code paths against a real MongoDB (the sandbox could not run one). Run `npm test` in `backend` on your machine, then do the manual check below.
+
+Manual check: set `SITE_EDITOR_EMAILS` to your admin email, sign in, open Website, load starter content, edit the Home headline, add a testimonial, upload a picture, add a job, apply to it from `/careers` in a private window, and confirm the application and resume appear under Website, Applications.

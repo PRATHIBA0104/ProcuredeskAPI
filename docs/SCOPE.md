@@ -214,3 +214,7 @@ Request pipeline: `helmet` -> `cors` -> rate limiter -> JSON parser -> route -> 
 Rule: every figure on these screens is computed from stored records. Nothing is hard-coded.
 
 **Addition (not part of the EP count): mobile app.** `mobile/` is an Expo (React Native, TypeScript, Expo Router) app covering sign-in, dashboard, vendors, contracts with documents, negotiations, procurement, spend, savings ideas, reports, notifications, team and profile, on the same API. Verified: strict `tsc`, Android and web bundles build, and a Chromium run of the web build at phone size with a mock API (sign-in, dashboard, vendors, vendor detail, spend chart; no console errors). Not verified: a physical phone or emulator, native upload and share-sheet paths, ESLint. See [MOBILE.md](MOBILE.md).
+
+## 10. Release 3: public website with a content manager
+
+Ten public pages (Home, About us, Services and pricing, Blog and insights, Careers with application forms, Contact with enquiry form, Clients and partners, Testimonials, FAQs, Privacy policy and Terms) read their content from the API. People allowed to edit the site manage it from the Website menu in the admin panel: pages, services, posts, jobs, clients, testimonials, FAQs, pictures, and the enquiry and application inboxes. Limits: public pages load their content in the browser, so search engines may see less of it; no emails are sent when someone applies or writes in; no scheduled publishing other than a future post date.
