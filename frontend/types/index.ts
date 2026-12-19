@@ -10,6 +10,8 @@ export interface User {
   role: Role;
   isActive: boolean;
   lastLoginAt?: string;
+  /** True only for admins/managers listed in the server's SITE_EDITOR_EMAILS: they may edit the public website. */
+  canEditSite?: boolean;
 }
 
 export interface Organization {
