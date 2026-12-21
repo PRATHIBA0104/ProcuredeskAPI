@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { FeedbackWidget } from "@/components/FeedbackWidget";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { SiteHeader } from "@/components/site/SiteHeader";
 
@@ -9,6 +10,7 @@ export default function SiteLayout({ children }: { children: ReactNode }) {
       <SiteHeader />
       <main>{children}</main>
       <SiteFooter />
+      <FeedbackWidget />
     </div>
   );
 }
