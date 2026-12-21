@@ -88,6 +88,7 @@ describe('who may edit the website', () => {
   it('lets a listed admin through', async () => {
     jest.spyOn(M.Service, 'countDocuments').mockResolvedValue(0);
     for (const k of ['Post', 'Job', 'Client', 'Testimonial', 'Faq', 'Enquiry', 'Application']) jest.spyOn(M[k], 'countDocuments').mockResolvedValue(0);
+    jest.spyOn(require('../../src/models/Analytics').Feedback, 'countDocuments').mockResolvedValue(0);
     const res = await request(app).get('/api/v1/cms/admin/overview').set(as('admin', EDITOR_EMAIL.toUpperCase()));
     expect(res.status).toBe(200);
   });
