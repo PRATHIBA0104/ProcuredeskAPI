@@ -17,6 +17,10 @@ const formLimiter = rateLimit({
   message: { success: false, message: 'Too many submissions. Please try again later.' },
 });
 
+// Page-view pings are tiny and frequent, so they get a roomier limit; error reports a stricter one.
+const trackLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 300, standardHeaders: true, legacyHeaders: false, skip: () => env.nodeEnv === 'test', message: { success: false, message: 'Too many requests.' } });
+const errorLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 20, standardHeaders: true, legacyHeaders: false, skip: () => env.nodeEnv === 'test', message: { success: false, message: 'Too many requests.' } });
+
 // ---------------- Public (no sign-in) ----------------
 const pub = require('express').Router();
 pub.get('/pages/:key', validate(v.pageKeyParams, 'params'), ctrl.publicPage);
@@ -29,6 +33,9 @@ pub.get('/jobs/:id', validate(v.idParams, 'params'), ctrl.publicJob);
 pub.post('/enquiries', formLimiter, validate(v.enquirySchema), ctrl.enquire);
 // Multipart: the fields are validated after multer has parsed them.
 pub.post('/jobs/:id/apply', formLimiter, validate(v.idParams, 'params'), uploads.resume, validate(v.applicationSchema), ctrl.apply);
+pub.post('/track', trackLimiter, validate(v.trackSchema), ctrl.track);
+pub.post('/feedback', formLimiter, validate(v.feedbackSchema), ctrl.publicFeedback);
+pub.post('/client-errors', errorLimiter, validate(v.clientErrorSchema), ctrl.clientError);
 pub.get('/media/:id', validate(v.idParams, 'params'), ctrl.image);
 router.use('/public', pub);
 
@@ -41,6 +48,11 @@ admin.get('/overview', ctrl.overview);
 admin.post('/starter', ctrl.starter);
 admin.get('/pages/:key', validate(v.pageKeyParams, 'params'), ctrl.getPage);
 admin.put('/pages/:key', validate(v.pageKeyParams, 'params'), (req, res, next) => validate(v.pageSchemas[req.params.key])(req, res, next), ctrl.savePage);
+
+admin.get('/analytics', validate(v.analyticsQuery, 'query'), ctrl.analytics);
+admin.get('/feedback', validate(v.feedbackListQuery, 'query'), ctrl.feedbackList);
+admin.patch('/feedback/:id', validate(v.idParams, 'params'), validate(v.feedbackStatusBody), ctrl.feedbackStatus);
+admin.delete('/feedback/:id', validate(v.idParams, 'params'), ctrl.feedbackDelete);
 
 admin.get('/enquiries', validate(v.enquiryListQuery, 'query'), ctrl.enquiries);
 admin.patch('/enquiries/:id', validate(v.idParams, 'params'), validate(v.enquiryStatusBody), ctrl.enquiryStatus);

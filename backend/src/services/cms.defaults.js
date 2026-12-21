@@ -46,6 +46,7 @@ const PAGE_DEFAULTS = {
       'This policy explains what information ProcureDesk collects and how it is used. Replace this starter text with your reviewed policy before you launch.',
       'Information we collect: the details you give us when you create an account (name, work email, organization name) and the vendor, contract and procurement records you enter.',
       'How we use it: to run the service, to show you alerts and reports, and to respond to your enquiries. We do not sell your data.',
+      'Website visits: we count page views and where visitors come from using a random visitor id kept in your browser, and we may use Google Analytics. We do not store your IP address in our own reports. You can turn on "Do Not Track" in your browser to opt out. If you send feedback, we keep your rating, comment and the optional email you give.',
       'Who can see your data: only people in your own organization, according to the role you give them. Passwords are stored as one-way hashes.',
       'Contact us with any privacy question using the details on the Contact page.',
     ].join('\n\n'),

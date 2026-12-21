@@ -247,7 +247,8 @@ async function overview() {
     M.Service.countDocuments(), M.Post.countDocuments(), M.Job.countDocuments(), M.Client.countDocuments(),
     M.Testimonial.countDocuments(), M.Faq.countDocuments(), M.Enquiry.countDocuments({ status: 'new' }), M.Application.countDocuments({ status: 'new' }),
   ]);
-  return { services, posts, jobs, clients, testimonials, faqs, newEnquiries, newApplications };
+  const newFeedback = await require('../models/Analytics').Feedback.countDocuments({ status: 'new' });
+  return { services, posts, jobs, clients, testimonials, faqs, newEnquiries, newApplications, newFeedback };
 }
 
 module.exports = {

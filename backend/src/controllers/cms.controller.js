@@ -1,5 +1,6 @@
 const asyncHandler = require('../utils/asyncHandler');
 const svc = require('../services/cms.service');
+const analytics = require('../services/analytics.service');
 
 const ok = (res, body, status = 200) => res.status(status).json({ success: true, ...body });
 
@@ -70,5 +71,26 @@ exports.uploadImage = asyncHandler(async (req, res) => ok(res, { image: await sv
 exports.images = asyncHandler(async (req, res) => ok(res, { images: await svc.listImages() }));
 exports.deleteImage = asyncHandler(async (req, res) => {
   await svc.deleteImage(req.params.id);
+  ok(res, { message: 'Deleted' });
+});
+
+// ----- analytics, feedback, error reports -----
+exports.track = asyncHandler(async (req, res) => {
+  await analytics.track(req.body, req.get('user-agent'));
+  res.status(204).end();
+});
+exports.publicFeedback = asyncHandler(async (req, res) => {
+  await analytics.createFeedback(req.body);
+  ok(res, { message: 'Thank you for your feedback.' }, 201);
+});
+exports.clientError = asyncHandler(async (req, res) => {
+  await analytics.logError('browser', req.body.message, req.body.path);
+  res.status(204).end();
+});
+exports.analytics = asyncHandler(async (req, res) => ok(res, { report: await analytics.report(req.query.days) }));
+exports.feedbackList = asyncHandler(async (req, res) => ok(res, await analytics.listFeedback(req.query)));
+exports.feedbackStatus = asyncHandler(async (req, res) => ok(res, { item: await analytics.setFeedbackStatus(req.params.id, req.body.status) }));
+exports.feedbackDelete = asyncHandler(async (req, res) => {
+  await analytics.deleteFeedback(req.params.id);
   ok(res, { message: 'Deleted' });
 });

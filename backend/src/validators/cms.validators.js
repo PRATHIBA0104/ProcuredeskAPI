@@ -90,7 +90,7 @@ const collections = {
     type: z.enum(JOB_TYPES),
     description: text(8000),
     requirements: strList(15, 250),
-    closingDate: z.union([z.coerce.date(), z.literal(''), z.null()]),
+    closingDate: z.union([z.null(), z.literal(''), z.coerce.date()]),
     published: bool,
   }),
   clients: z.object({
@@ -167,3 +167,25 @@ module.exports = {
   createSchemas, updateSchemas, publicListQuery, adminListQuery, enquirySchema, applicationSchema,
   applicationListQuery, enquiryListQuery, applicationStatusBody, enquiryStatusBody,
 };
+
+// ---- Analytics, feedback, error reports ----
+const { EVENT_TYPES } = require('../models/Analytics');
+const trackSchema = z.object({
+  type: z.enum(EVENT_TYPES),
+  visitorId: z.string().regex(/^[A-Za-z0-9-]{8,64}$/, 'Invalid visitor id'),
+  path: z.string().trim().max(200).regex(/^\//, 'Path must start with /').optional(),
+  referrer: z.string().trim().max(300).optional(),
+  utmSource: z.string().trim().max(60).optional(),
+});
+const feedbackSchema = z.object({
+  rating: z.coerce.number().int().min(1, 'Choose a rating from 1 to 5').max(5, 'Choose a rating from 1 to 5'),
+  comment: z.string().trim().max(1000).optional(),
+  email: z.union([z.literal(''), z.string().trim().toLowerCase().email('Enter a valid email address').max(254)]).optional(),
+  page: z.string().trim().max(200).optional(),
+  website: z.string().max(200).optional(), // honeypot, same idea as the enquiry form
+});
+const clientErrorSchema = z.object({ message: z.string().trim().min(1).max(300), path: z.string().trim().max(200).optional() });
+const analyticsQuery = z.object({ days: z.coerce.number().int().min(1).max(365).default(30) });
+const feedbackListQuery = adminListQuery.extend({ status: z.enum(ENQUIRY_STATUSES).optional() });
+const feedbackStatusBody = z.object({ status: z.enum(ENQUIRY_STATUSES) });
+Object.assign(module.exports, { trackSchema, feedbackSchema, clientErrorSchema, analyticsQuery, feedbackListQuery, feedbackStatusBody });
