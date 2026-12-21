@@ -125,3 +125,17 @@ Site content is global (one public website), not per organization.
 * `GET|POST /cms/admin/media` (field `file`, PNG/JPEG/GIF/WebP up to 2 MB, checked by content), `DELETE /cms/admin/media/:id`
 
 Auth responses include `canEditSite`. Links must be http(s) or an uploaded-picture path; `javascript:` and `data:` links are rejected. Text is stored as plain text and shown as text, never as HTML.
+
+## Analytics, feedback and monitoring (also under `/api/v1/cms`)
+
+**Public**
+* `POST /cms/public/track` — `{ type: pageview|signup|enquiry|application, visitorId, path, referrer?, utmSource? }`. Answers 204. Bots and uptime monitors are ignored. Stores a random visitor id, the page path and the source only: no IP address, no user agent.
+* `POST /cms/public/feedback` — `{ rating 1-5, comment?, email?, page? }` (same honeypot and rate limit as the other forms).
+* `POST /cms/public/client-errors` — `{ message, path? }`, a browser error report (20 per 15 minutes per address).
+* `GET /health` (always 200 while the server runs) and `GET /health/ready` (503 when the database is unreachable): for uptime monitors.
+
+**Admin (site editors only)**
+* `GET /cms/admin/analytics?days=30` — totals, day-by-day table, top pages, sources, visit-to-sign-up conversion, recent errors and server status. New organizations, enquiries and applications are counted from the real records.
+* `GET /cms/admin/feedback`, `PATCH|DELETE /cms/admin/feedback/:id`.
+
+Server errors (HTTP 500) are saved automatically with the route and message only (no stack, no request body). Events are deleted after 400 days and error logs after 30 days.

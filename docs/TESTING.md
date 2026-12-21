@@ -67,3 +67,7 @@ Tenant isolation (read, edit, deactivate, list, search, create with a foreign id
 * **Not verified:** the new CMS code paths against a real MongoDB (the sandbox could not run one). Run `npm test` in `backend` on your machine, then do the manual check below.
 
 Manual check: set `SITE_EDITOR_EMAILS` to your admin email, sign in, open Website, load starter content, edit the Home headline, add a testimonial, upload a picture, add a job, apply to it from `/careers` in a private window, and confirm the application and resume appear under Website, Applications.
+
+## Analytics, feedback and error reports
+
+`backend/tests/unit/analytics-nodb.test.js` (database stubbed): tracking stores the right source (referrer, utm_source, direct), ignores bots, rejects bad input; feedback validation and honeypot; browser error reports; the admin report and feedback routes refuse non-editors. A browser run against a fake API confirmed that a page view is sent on the public site and not on signed-in screens, the Feedback button posts, a browser error is reported, and the Reports and Feedback screens show their data. Not verified: the report aggregations against a real MongoDB, and Google Analytics itself (it needs your measurement ID and internet access).
