@@ -1,5 +1,6 @@
 "use client";
 
+import { FeedbackWidget } from "@/components/FeedbackWidget";
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import { useRouter } from "next/navigation";
@@ -57,6 +58,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
       )}
 
+      <FeedbackWidget />
       <div className="lg:pl-64">
         <Topbar onOpenMenu={() => setDrawerOpen(true)} />
         <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">{children}</main>

@@ -1,5 +1,6 @@
 "use client";
 
+import { trackEvent } from "@/lib/track";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import { api, AUTH_EXPIRED_EVENT, tokenStore } from "@/lib/api";
@@ -85,7 +86,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [start]
   );
 
-  const register = useCallback(async (input: RegisterInput) => start(await api.post<SessionResponse>("/auth/register", input)), [start]);
+  const register = useCallback(
+    async (input: RegisterInput) => {
+      const session = await api.post<SessionResponse>("/auth/register", input);
+      trackEvent("signup"); // counts the sign-up against the visitor's first source, and in Google Analytics
+      start(session);
+    },
+    [start]
+  );
 
   const logout = useCallback(() => {
     tokenStore.clear();

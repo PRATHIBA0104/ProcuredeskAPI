@@ -3,6 +3,7 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
 import Link from "next/link";
+import { trackEvent } from "@/lib/track";
 import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
 import { SelectField, TextAreaField, TextField } from "@/components/ui/Field";
@@ -338,6 +339,7 @@ function ApplyForm({ jobId }: { jobId: string }) {
     setBusy(true);
     try {
       await api.upload(`/cms/public/jobs/${jobId}/apply`, body);
+      trackEvent("application");
       setDone(true);
     } catch (err) {
       if (err instanceof ApiError && Object.keys(err.fieldErrors).length) setErrors(err.fieldErrors);
@@ -396,6 +398,7 @@ export function ContactView() {
     setBusy(true);
     try {
       await api.post("/cms/public/enquiries", { ...form, name: form.name.trim(), email: form.email.trim(), message: form.message.trim() });
+      trackEvent("enquiry");
       setDone(true);
     } catch (err) {
       if (err instanceof ApiError && Object.keys(err.fieldErrors).length) setErrors(err.fieldErrors);

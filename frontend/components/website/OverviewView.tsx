@@ -14,7 +14,7 @@ import { WebsiteShell } from "./Shell";
 import { COLLECTION_CONFIG, PAGE_CONFIG } from "./config";
 
 interface Counts {
-  services: number; posts: number; jobs: number; clients: number; testimonials: number; faqs: number; newEnquiries: number; newApplications: number;
+  services: number; posts: number; jobs: number; clients: number; testimonials: number; faqs: number; newEnquiries: number; newApplications: number; newFeedback: number;
 }
 
 export function OverviewView() {
@@ -47,10 +47,10 @@ export function OverviewView() {
       ) : (
         c && (
           <div className="space-y-6">
-            {(c.newApplications > 0 || c.newEnquiries > 0) && (
+            {(c.newApplications > 0 || c.newEnquiries > 0 || c.newFeedback > 0) && (
               <Alert kind="info">
-                You have {c.newEnquiries} new {c.newEnquiries === 1 ? "enquiry" : "enquiries"} and {c.newApplications} new {c.newApplications === 1 ? "application" : "applications"}.{" "}
-                <Link href={c.newEnquiries ? "/website/enquiries" : "/website/applications"} className="font-medium underline">Open the inbox</Link>
+                You have {c.newEnquiries} new {c.newEnquiries === 1 ? "enquiry" : "enquiries"} and {c.newApplications} new {c.newApplications === 1 ? "application" : "applications"}, and {c.newFeedback} new feedback.{" "}
+                <Link href={c.newEnquiries ? "/website/enquiries" : c.newApplications ? "/website/applications" : "/website/feedback"} className="font-medium underline">Open the inbox</Link>
               </Alert>
             )}
             <div className="grid gap-6 lg:grid-cols-2">

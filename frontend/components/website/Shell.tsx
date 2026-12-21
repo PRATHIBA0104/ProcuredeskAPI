@@ -19,6 +19,8 @@ const TABS: [string, string][] = [
   ["/website/content/faqs", "FAQs"],
   ["/website/enquiries", "Enquiries"],
   ["/website/media", "Pictures"],
+  ["/website/feedback", "Feedback"],
+  ["/website/analytics", "Reports"],
 ];
 
 /** Wraps every Website screen: blocks people who may not edit the site, and shows the section tabs. */
