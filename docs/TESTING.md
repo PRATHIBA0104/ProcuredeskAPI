@@ -75,3 +75,13 @@ Manual check: set `SITE_EDITOR_EMAILS` to your admin email, sign in, open Websit
 ## Backup and recovery
 
 `backend/tests/unit/backup.test.js` (5 tests, an in-memory stand-in for MongoDB): the backup writes one file per collection with a manifest, a restore brings back ids, dates and file bytes exactly, it refuses to overwrite existing data without `--replace` and changes nothing, `--replace` overwrites, and a missing or damaged backup is rejected before anything is written. Not verified: running the scripts against a real Atlas database.
+
+## Responsiveness and speed checks
+
+Run against a production build (`npx next build` then `npx next start`) with a headless browser and a mocked API.
+
+**Responsiveness** – 13 public pages and the admin Website screens opened at 375 px (phone), 768 px (tablet) and 1280 px (desktop). Result: no page scrolls sideways at any width. Small tap targets found in the footer links, the home onboarding link and the Website overview "Edit"/"Manage" links were given more padding.
+
+**Speed** – home, services, contact and login pages on an emulated slow-4G phone (150 ms latency, 1.6 Mbit/s, CPU 4x slower). Result: first and largest paint about 0.55 to 0.6 s, layout shift 0, about 10 to 13 requests and about 0.5 MB per page, page load event about 1.2 s.
+
+These numbers come from a local build, not the live Vercel site. For the live site, run Google PageSpeed Insights (pagespeed.web.dev) on https://procuredesk-lyart.vercel.app and keep the report as evidence.
