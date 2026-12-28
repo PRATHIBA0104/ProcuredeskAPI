@@ -36,7 +36,15 @@ async function connect() {
     await mongoose.connect(workerUri(uri), { ...connectOptions, serverSelectionTimeoutMS: 15000 });
     // Start from a clean slate so indexes left over from an older version of a model
     // (same name, different options) cannot conflict. Safe: the name was checked above.
-    await mongoose.connection.dropDatabase();
+    // Some Atlas users (role "readWrite") may drop collections but not a whole database,
+    // so drop the collections one by one. Same result: an empty test database.
+    const existing = await mongoose.connection.db.listCollections({}, { nameOnly: true }).toArray();
+    for (const { name } of existing) {
+      if (!name.startsWith('system.')) await mongoose.connection.db.dropCollection(name).catch(() => {});
+    }
+    // Dropping the collections also dropped the indexes the models had just created (for example the
+    // unique contract number). Build them again and wait, so index-dependent tests are reliable on a remote database.
+    await Promise.all(Object.values(mongoose.models).map((m) => m.createIndexes()));
     return;
   }
   const { MongoMemoryServer } = require('mongodb-memory-server');
