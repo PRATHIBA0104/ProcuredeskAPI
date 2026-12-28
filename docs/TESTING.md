@@ -85,3 +85,12 @@ Run against a production build (`npx next build` then `npx next start`) with a h
 **Speed** – home, services, contact and login pages on an emulated slow-4G phone (150 ms latency, 1.6 Mbit/s, CPU 4x slower). Result: first and largest paint about 0.55 to 0.6 s, layout shift 0, about 10 to 13 requests and about 0.5 MB per page, page load event about 1.2 s.
 
 These numbers come from a local build, not the live Vercel site. For the live site, run Google PageSpeed Insights (pagespeed.web.dev) on https://procuredesk-lyart.vercel.app and keep the report as evidence.
+
+## Full test run on MongoDB Atlas
+
+The whole suite (`npm test` in `backend`) was run against a cloud MongoDB Atlas database, using a separate test database so real data is never touched:
+
+- Result: 25 test files passed, 364 tests passed, 0 failed (about 9.5 minutes, because every test talks to Atlas over the internet).
+- How to repeat it: set `TEST_MONGODB_URI` to an Atlas address whose database name contains `test` (for example `.../pdtest`), then run `npm test`. Each Jest worker uses its own copy (`pdtest_w1`, ...). The test database can be deleted in Atlas afterwards.
+- The test helper cleans the test database by dropping its collections one by one and rebuilding the indexes, so it also works for an Atlas user that has the `readWrite` role only (no permission to drop a whole database).
+- The tests use public DNS servers (as `npm run backup` does) because some networks refuse the SRV lookup that `mongodb+srv://` needs (`querySrv ECONNREFUSED`). Set `BACKUP_DNS=system` to keep the computer's own DNS.
