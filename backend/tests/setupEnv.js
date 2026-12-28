@@ -1,6 +1,11 @@
 const os = require('os');
 const path = require('path');
 
+// Some home and office networks refuse the DNS "SRV" lookup that mongodb+srv:// addresses need
+// (error: querySrv ECONNREFUSED). Use public DNS servers for the tests, same as scripts/backup.js.
+// Set BACKUP_DNS=system to keep the computer's own DNS.
+if ((process.env.BACKUP_DNS || '') !== 'system') require('dns').setServers(['8.8.8.8', '1.1.1.1', '8.8.4.4']);
+
 process.env.NODE_ENV = 'test';
 // Default test database: a local MongoDB. Override by setting TEST_MONGODB_URI (for example to Atlas).
 // The database name must contain "test"; each Jest worker then gets its own copy (see tests/helpers/db.js).
