@@ -44,7 +44,7 @@ export function SiteFooter() {
           <ul className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-sm text-slate-600">
             {SITE_LINKS.map((l) => (
               <li key={l.href}>
-                <Link href={l.href} className="hover:text-slate-900 hover:underline">
+                <Link href={l.href} className="inline-block py-1.5 hover:text-slate-900 hover:underline">
                   {l.label}
                 </Link>
               </li>
@@ -57,7 +57,7 @@ export function SiteFooter() {
           <ul className="mt-3 space-y-2 text-sm text-slate-600">
             {contact?.email && (
               <li>
-                <a href={`mailto:${contact.email}`} className="hover:text-slate-900 hover:underline">
+                <a href={`mailto:${contact.email}`} className="inline-block py-1.5 hover:text-slate-900 hover:underline">
                   {contact.email}
                 </a>
               </li>
@@ -65,7 +65,7 @@ export function SiteFooter() {
             {contact?.phone && <li>{contact.phone}</li>}
             {!contact?.email && !contact?.phone && (
               <li>
-                <Link href="/contact" className="hover:text-slate-900 hover:underline">
+                <Link href="/contact" className="inline-block py-1.5 hover:text-slate-900 hover:underline">
                   Send us a message
                 </Link>
               </li>
@@ -79,10 +79,10 @@ export function SiteFooter() {
             © {new Date().getFullYear()} {footer?.copyright ?? `${APP_NAME}. All rights reserved.`}
           </p>
           <p className="flex gap-4">
-            <Link href="/privacy" className="hover:text-slate-900 hover:underline">
+            <Link href="/privacy" className="inline-block py-1.5 hover:text-slate-900 hover:underline">
               Privacy Policy
             </Link>
-            <Link href="/terms" className="hover:text-slate-900 hover:underline">
+            <Link href="/terms" className="inline-block py-1.5 hover:text-slate-900 hover:underline">
               Terms of Service
             </Link>
           </p>
