@@ -60,7 +60,7 @@ export function OverviewView() {
                   {Object.entries(PAGE_CONFIG).map(([key, p]) => (
                     <li key={key} className="flex items-center justify-between px-5 py-3 text-sm">
                       <span>{p.label} <span className="text-slate-400">({p.where})</span></span>
-                      <Link href={`/website/pages/${key}`} className="font-medium text-teal-800 hover:underline">Edit</Link>
+                      <Link href={`/website/pages/${key}`} className="inline-block px-2 py-2 font-medium text-teal-800 hover:underline">Edit</Link>
                     </li>
                   ))}
                 </ul>
@@ -71,7 +71,7 @@ export function OverviewView() {
                   {Object.entries(COLLECTION_CONFIG).map(([key, p]) => (
                     <li key={key} className="flex items-center justify-between px-5 py-3 text-sm">
                       <span>{p.label} <span className="text-slate-400">({c[key as keyof Counts]})</span></span>
-                      <Link href={`/website/content/${key}`} className="font-medium text-teal-800 hover:underline">Manage</Link>
+                      <Link href={`/website/content/${key}`} className="inline-block px-2 py-2 font-medium text-teal-800 hover:underline">Manage</Link>
                     </li>
                   ))}
                 </ul>
