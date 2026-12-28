@@ -120,7 +120,7 @@ export default function LandingPage() {
                       <h3 className="text-lg font-semibold leading-snug">{step.title}</h3>
                       <p className="mt-1.5 max-w-lg leading-relaxed text-slate-600">{step.text}</p>
                       {step.link && (
-                        <Link href={step.link.href} className="mt-3 inline-block text-sm font-medium text-teal-800 underline underline-offset-4 hover:text-teal-900">
+                        <Link href={step.link.href} className="mt-1 inline-block py-2 text-sm font-medium text-teal-800 underline underline-offset-4 hover:text-teal-900">
                           {step.link.label}
                         </Link>
                       )}
