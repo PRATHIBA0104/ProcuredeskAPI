@@ -71,3 +71,7 @@ Manual check: set `SITE_EDITOR_EMAILS` to your admin email, sign in, open Websit
 ## Analytics, feedback and error reports
 
 `backend/tests/unit/analytics-nodb.test.js` (database stubbed): tracking stores the right source (referrer, utm_source, direct), ignores bots, rejects bad input; feedback validation and honeypot; browser error reports; the admin report and feedback routes refuse non-editors. A browser run against a fake API confirmed that a page view is sent on the public site and not on signed-in screens, the Feedback button posts, a browser error is reported, and the Reports and Feedback screens show their data. Not verified: the report aggregations against a real MongoDB, and Google Analytics itself (it needs your measurement ID and internet access).
+
+## Backup and recovery
+
+`backend/tests/unit/backup.test.js` (5 tests, an in-memory stand-in for MongoDB): the backup writes one file per collection with a manifest, a restore brings back ids, dates and file bytes exactly, it refuses to overwrite existing data without `--replace` and changes nothing, `--replace` overwrites, and a missing or damaged backup is rejected before anything is written. Not verified: running the scripts against a real Atlas database.
