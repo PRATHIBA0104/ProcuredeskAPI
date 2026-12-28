@@ -1,6 +1,6 @@
 const asyncHandler = require('../utils/asyncHandler');
 const svc = require('../services/cms.service');
-const analytics = require('../services/analytics.service');
+const analytics = require('../services/siteAnalytics.service');
 
 const ok = (res, body, status = 200) => res.status(status).json({ success: true, ...body });
 

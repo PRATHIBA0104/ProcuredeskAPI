@@ -37,7 +37,7 @@ function errorHandler(err, req, res, next) {
   if (status >= 500) {
     console.error(err);
     // Keep a short, searchable record for the admin reports (never the stack or the request body).
-    if (process.env.NODE_ENV !== 'test') require('../services/analytics.service').logError('server', err.message, `${req.method} ${req.path}`, status);
+    if (process.env.NODE_ENV !== 'test') require('../services/siteAnalytics.service').logError('server', err.message, `${req.method} ${req.path}`, status);
     // Never leak internals for unexpected errors.
     if (process.env.NODE_ENV === 'production' || !err.isOperational) message = 'Internal server error';
   }
